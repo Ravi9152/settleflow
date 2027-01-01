@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:settleflow_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+    hikari:
+      maximum-pool-size: 20
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+
+  flyway:
+    enabled: false
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+app:
+  seed:
+    enabled: false
+  jwt:
+    secret: c2V0dGxlZmxvdy1zdXBlci1zZWNyZXQta2V5LWZvci1qd3QtaHMyNTYtMjAyNy1kZXYtb25seQ==
+    expiration-ms: 86400000
