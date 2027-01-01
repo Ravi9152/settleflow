@@ -1,0 +1,12 @@
+# Production profile: fail fast when required secrets are missing.
+# Never rely on dev fallback JWT secrets in production.
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+  seed:
+    enabled: ${SEED_DEMO_DATA:false}
+
+logging:
+  level:
+    com.settleflow: INFO
+    org.springframework.web: WARN

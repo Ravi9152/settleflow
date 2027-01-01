@@ -38,7 +38,7 @@ public class WalletController {
     }
 
     @GetMapping("/system/invariant")
-    @Operation(summary = "Verify total wallet conservation and zero negative balances")
+    @Operation(summary = "Demo/benchmark reconciliation check (restrict to ADMIN role in production)")
     public SystemInvariantDto systemInvariant() {
         return walletService.getSystemInvariant();
     }

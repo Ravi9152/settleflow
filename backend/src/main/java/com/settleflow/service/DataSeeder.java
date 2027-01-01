@@ -25,6 +25,7 @@ import java.util.UUID;
  * Strategy splits, Observer notifications, and Wallet idempotency.
  */
 @Component
+@org.springframework.context.annotation.Profile("!test")
 public class DataSeeder implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
 

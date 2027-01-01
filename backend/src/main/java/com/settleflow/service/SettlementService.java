@@ -53,12 +53,21 @@ public class SettlementService {
                 .orElseThrow();
 
         String desc = "Settlement in " + group.getName();
-        WalletTransactionResponse txRes = walletService.transfer(
-                fromUserId, req.toUserId(), req.amountPaise(), desc, idempotencyKey, TransactionType.SETTLEMENT
+        java.util.concurrent.atomic.AtomicReference<Settlement> createdRef = new java.util.concurrent.atomic.AtomicReference<>();
+
+        WalletTransactionResponse txRes = walletService.transferWithHook(
+                fromUserId, req.toUserId(), req.amountPaise(), desc, idempotencyKey, TransactionType.SETTLEMENT,
+                walletTx -> {
+                    Settlement settlement = new Settlement(
+                            UUID.randomUUID(), group, fromUser, toUser, req.amountPaise(), walletTx
+                    );
+                    settlementRepository.saveAndFlush(settlement);
+                    createdRef.set(settlement);
+                }
         );
 
         // If idempotent replay, return the existing settlement record without duplicating it
-        if (txRes.replayed()) {
+        if (txRes.replayed() || createdRef.get() == null) {
             List<Settlement> existing = settlementRepository.findAllByGroupIdWithUsers(groupId);
             return existing.stream()
                     .filter(s -> s.getWalletTransaction() != null
@@ -73,11 +82,7 @@ public class SettlementService {
                     ));
         }
 
-        WalletTransaction walletTx = walletTxRepository.getReferenceById(txRes.transactionId());
-        Settlement settlement = new Settlement(
-                UUID.randomUUID(), group, fromUser, toUser, req.amountPaise(), walletTx
-        );
-        settlementRepository.saveAndFlush(settlement);
+        Settlement settlement = createdRef.get();
 
         // Observer Pattern: invalidates Redis cache + persists notifications + writes audit log
         eventPublisher.publish(new DomainEvent.SettlementCompletedEvent(

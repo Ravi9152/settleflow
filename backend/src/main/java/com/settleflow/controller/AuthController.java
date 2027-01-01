@@ -36,6 +36,6 @@ public class AuthController {
     @GetMapping("/demo-users")
     @Operation(summary = "List seeded demo accounts for quick interview exploration (password: password123)")
     public List<UserDto> demoUsers() {
-        return authService.listAllUsers();
+        return authService.listDemoUsers();
     }
 }

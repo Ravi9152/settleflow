@@ -71,6 +71,21 @@ public class AuthService {
         return new AuthResponse(token, toDto(user));
     }
 
+    private static final java.util.Set<String> DEMO_EMAILS = java.util.Set.of(
+            "aarav@settleflow.dev",
+            "priya@settleflow.dev",
+            "rohan@settleflow.dev",
+            "meera@settleflow.dev"
+    );
+
+    @Transactional(readOnly = true)
+    public List<UserDto> listDemoUsers() {
+        return userRepository.findAll().stream()
+                .filter(u -> DEMO_EMAILS.contains(u.getEmail()))
+                .map(AuthService::toDto)
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     public List<UserDto> listAllUsers() {
         return userRepository.findAll().stream()

@@ -3,12 +3,16 @@ package com.settleflow.observer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.List;
 
 /**
  * Subject / Publisher in the Observer Pattern.
- * Broadcasts domain events to all registered DomainEventListener beans.
+ * When called inside an active Spring transaction, defers notification until
+ * AFTER_COMMIT so rolled-back transactions never emit ghost audit logs,
+ * user notifications, or premature Redis cache evictions.
  */
 @Component
 public class DomainEventPublisher {
@@ -20,6 +24,20 @@ public class DomainEventPublisher {
     }
 
     public void publish(DomainEvent event) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()
+                && TransactionSynchronizationManager.isActualTransactionActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    dispatch(event);
+                }
+            });
+            return;
+        }
+        dispatch(event);
+    }
+
+    private void dispatch(DomainEvent event) {
         for (DomainEventListener listener : listeners) {
             try {
                 listener.onEvent(event);

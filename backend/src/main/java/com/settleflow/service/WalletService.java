@@ -89,7 +89,8 @@ public class WalletService {
     public List<LedgerEntryDto> getRecentLedger(UUID userId, int limit) {
         WalletAccount wallet = walletRepository.findByUserId(userId)
                 .orElseThrow(() -> ApiException.notFound("Wallet not found"));
-        return ledgerRepository.findRecentByWalletId(wallet.getId(), PageRequest.of(0, Math.min(limit, 100)))
+        int safeLimit = Math.max(1, Math.min(limit, 100));
+        return ledgerRepository.findRecentByWalletId(wallet.getId(), PageRequest.of(0, safeLimit))
                 .stream()
                 .map(entry -> new LedgerEntryDto(
                         entry.getId(),
@@ -203,6 +204,21 @@ public class WalletService {
             String description,
             String idempotencyKey,
             TransactionType txType) {
+        return transferWithHook(fromUserId, toUserId, amountPaise, description, idempotencyKey, txType, null);
+    }
+
+    /**
+     * Executes a P2P transfer and an optional hook inside the SAME ACID transaction.
+     * Used by SettlementService so wallet debit/credit and Settlement row commit atomically.
+     */
+    public WalletTransactionResponse transferWithHook(
+            UUID fromUserId,
+            UUID toUserId,
+            long amountPaise,
+            String description,
+            String idempotencyKey,
+            TransactionType txType,
+            java.util.function.Consumer<WalletTransaction> inTxHook) {
 
         String key = validateIdempotencyKey(idempotencyKey);
         if (fromUserId.equals(toUserId)) {
@@ -281,6 +297,11 @@ public class WalletService {
                 );
                 tx.setResponseJson(serialize(result));
                 transactionRepository.saveAndFlush(tx);
+
+                // Persist linked domain records (e.g. Settlement) inside the exact same ACID transaction
+                if (inTxHook != null) {
+                    inTxHook.accept(tx);
+                }
                 return result;
             });
 

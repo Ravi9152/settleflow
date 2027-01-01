@@ -74,9 +74,20 @@ public class GroupService {
     @Transactional(readOnly = true)
     public List<GroupSummaryDto> listMyGroups(UUID userId) {
         List<ExpenseGroup> groups = groupRepository.findAllByMemberId(userId);
+        if (groups.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> groupIds = groups.stream().map(ExpenseGroup::getId).toList();
+        Map<UUID, List<Expense>> expensesByGroup = expenseRepository.findAllByGroupIdsWithDetails(groupIds)
+                .stream()
+                .collect(java.util.stream.Collectors.groupingBy(e -> e.getGroup().getId()));
+        Map<UUID, List<Settlement>> settlementsByGroup = settlementRepository.findAllByGroupIdsWithUsers(groupIds)
+                .stream()
+                .collect(java.util.stream.Collectors.groupingBy(s -> s.getGroup().getId()));
+
         return groups.stream().map(group -> {
-            List<Expense> expenses = expenseRepository.findAllByGroupIdWithDetails(group.getId());
-            List<Settlement> settlements = settlementRepository.findAllByGroupIdWithUsers(group.getId());
+            List<Expense> expenses = expensesByGroup.getOrDefault(group.getId(), List.of());
+            List<Settlement> settlements = settlementsByGroup.getOrDefault(group.getId(), List.of());
             Map<UUID, Long> net = computeNetBalances(group, expenses, settlements);
             return new GroupSummaryDto(
                     group.getId(), group.getName(), group.getDescription(),
