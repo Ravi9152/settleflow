@@ -1,6 +1,13 @@
 # SettleFlow — Expense Splitter & Transactional Wallet Engine
 
+[![CI](https://github.com/Ravi9152/settleflow/actions/workflows/ci.yml/badge.svg)](https://github.com/Ravi9152/settleflow/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-0f766e.svg)
+
 **Author:** Ravi Patel · **Live Demo:** [settleflow-184250441778.asia-southeast1.run.app](https://settleflow-184250441778.asia-southeast1.run.app) · **Source:** [github.com/Ravi9152/settleflow](https://github.com/Ravi9152/settleflow)
+
+> **Live Demo vs Repository Architecture:**
+> - **This repository** contains the full flagship backend stack: **Java 21 + Spring Boot 3.4 + PostgreSQL 16 + Redis 7 + Flyway + Docker Compose + k6 + React 19** (run locally with `docker compose up --build`).
+> - **The hosted live URL** above is a lightweight serverless **Cloud Run preview** (Node.js + Express 5 + Firestore + zero-login Guest Sandbox) so recruiters can test every core flow — Min-Cash-Flow graph, exact paise splits, double-click idempotency, HTTP 422 payload mismatch, and concurrency storm — in 30 seconds with zero setup or billing.
 
 A flagship, production-style full-stack fintech engineering project built with **Java 21**, **Spring Boot 3.4**, **PostgreSQL 16**, **Redis 7**, **Flyway**, **Docker**, **k6**, and **React 19 + TypeScript**.
 
