@@ -23,21 +23,22 @@ function quadPoint(
 }
 
 export function DebtGraph({ members, edges, variant }: Props) {
-  const width = 440;
-  const height = 290;
+  const width = 460;
+  const height = 320;
   const cx = width / 2;
-  const cy = height / 2 + 2;
-  const r = Math.min(width, height) * 0.35;
+  const cy = height / 2;
+  const r = Math.min(width, height) * 0.34;
   const nodeR = 23;
 
   const indexMap = new Map<string, number>();
-  const positions = new Map<string, { x: number; y: number }>();
+  const positions = new Map<string, { x: number; y: number; angle: number }>();
   members.forEach((m, i) => {
     const angle = (2 * Math.PI * i) / Math.max(members.length, 1) - Math.PI / 2;
     indexMap.set(m.userId, i);
     positions.set(m.userId, {
       x: cx + r * Math.cos(angle),
       y: cy + r * Math.sin(angle),
+      angle,
     });
   });
 
@@ -107,7 +108,8 @@ export function DebtGraph({ members, edges, variant }: Props) {
         const ringDiff = Math.abs(i1 - i2);
         const isDiagonal = members.length >= 4 && ringDiff > 1 && ringDiff < members.length - 1;
 
-        const curveOffset = isDiagonal ? (idx % 2 === 0 ? 18 : -18) : variant === 'raw' ? 14 : 0;
+        // Curve diagonals outward slightly differently so crossing lines separate cleanly
+        const curveOffset = isDiagonal ? (idx % 2 === 0 ? 22 : -22) : variant === 'raw' ? 16 : 0;
         const mx = (sx + ex) / 2 - uy * curveOffset;
         const my = (sy + ey) / 2 + ux * curveOffset;
 
@@ -146,15 +148,15 @@ export function DebtGraph({ members, edges, variant }: Props) {
         const ringDiff = Math.abs(i1 - i2);
         const isDiagonal = members.length >= 4 && ringDiff > 1 && ringDiff < members.length - 1;
 
-        const curveOffset = isDiagonal ? (idx % 2 === 0 ? 18 : -18) : variant === 'raw' ? 14 : 0;
+        const curveOffset = isDiagonal ? (idx % 2 === 0 ? 22 : -22) : variant === 'raw' ? 16 : 0;
         const mx = (sx + ex) / 2 - uy * curveOffset;
         const my = (sy + ey) / 2 + ux * curveOffset;
 
-        // Place crossing diagonal labels at t=0.33 / 0.67 so they never collide at the center
-        let t = isDiagonal ? (idx % 2 === 0 ? 0.34 : 0.66) : 0.5;
+        // Place crossing diagonal pills away from center so vertical/horizontal pairs never collide
+        let t = isDiagonal ? (idx % 2 === 0 ? 0.27 : 0.73) : 0.5;
         let pt = quadPoint(sx, sy, mx, my, ex, ey, t);
-        if (placedLabels.some((p) => Math.hypot(p.x - pt.x, p.y - pt.y) < 34)) {
-          t = t === 0.5 ? 0.34 : 1 - t;
+        if (placedLabels.some((p) => Math.hypot(p.x - pt.x, p.y - pt.y) < 42)) {
+          t = t === 0.5 ? 0.28 : 1 - t;
           pt = quadPoint(sx, sy, mx, my, ex, ey, t);
         }
         placedLabels.push(pt);
@@ -192,10 +194,18 @@ export function DebtGraph({ members, edges, variant }: Props) {
         );
       })}
 
+      {/* Place member name radially outside the ring so interior edges/arrows never cross labels */}
       {members.map((m) => {
         const pos = positions.get(m.userId);
         if (!pos) return null;
         const ring = m.netBalancePaise > 0 ? '#059669' : m.netBalancePaise < 0 ? '#dc2626' : '#cbd5e1';
+
+        const cosA = Math.cos(pos.angle);
+        const sinA = Math.sin(pos.angle);
+        const labelOffset = Math.abs(sinA) > 0.65 ? nodeR + 14 : nodeR + 10;
+        const lx = cosA * labelOffset;
+        const ly = sinA * labelOffset + (sinA > 0.65 ? 2 : sinA < -0.65 ? -2 : 4);
+        const anchor = Math.abs(cosA) < 0.35 ? 'middle' : cosA > 0 ? 'start' : 'end';
 
         return (
           <g key={m.userId} transform={`translate(${pos.x}, ${pos.y})`}>
@@ -203,7 +213,7 @@ export function DebtGraph({ members, edges, variant }: Props) {
             <text textAnchor="middle" y="4" fontSize="11.5" fontWeight="700" fill="#0f172a">
               {m.avatarInitials}
             </text>
-            <text textAnchor="middle" y={nodeR + 14} fontSize="10.5" fontWeight="600" fill="#334155">
+            <text x={lx} y={ly} textAnchor={anchor} fontSize="10.5" fontWeight="600" fill="#334155">
               {m.name.split(' ')[0]}
             </text>
             <title>
