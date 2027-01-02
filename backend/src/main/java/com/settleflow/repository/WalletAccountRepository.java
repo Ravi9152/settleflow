@@ -30,4 +30,6 @@ public interface WalletAccountRepository extends JpaRepository<WalletAccount, UU
 
     @Query("SELECT COALESCE(SUM(w.balancePaise), 0) FROM WalletAccount w")
     long sumAllBalances();
+
+    boolean existsByBalancePaiseLessThan(long amountPaise);
 }

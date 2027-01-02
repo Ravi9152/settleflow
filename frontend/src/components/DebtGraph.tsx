@@ -152,12 +152,18 @@ export function DebtGraph({ members, edges, variant }: Props) {
         const mx = (sx + ex) / 2 - uy * curveOffset;
         const my = (sy + ey) / 2 + ux * curveOffset;
 
-        // Place crossing diagonal pills away from center so vertical/horizontal pairs never collide
-        let t = isDiagonal ? (idx % 2 === 0 ? 0.27 : 0.73) : 0.5;
+        // Place crossing diagonal pills away from center so no corners touch
+        let t = isDiagonal ? (idx % 2 === 0 ? 0.24 : 0.76) : 0.5;
         let pt = quadPoint(sx, sy, mx, my, ex, ey, t);
-        if (placedLabels.some((p) => Math.hypot(p.x - pt.x, p.y - pt.y) < 42)) {
-          t = t === 0.5 ? 0.28 : 1 - t;
-          pt = quadPoint(sx, sy, mx, my, ex, ey, t);
+        if (placedLabels.some((p) => Math.hypot(p.x - pt.x, p.y - pt.y) < 54)) {
+          const candidates = [0.22, 0.78, 0.34, 0.66];
+          for (const ct of candidates) {
+            const testPt = quadPoint(sx, sy, mx, my, ex, ey, ct);
+            if (!placedLabels.some((p) => Math.hypot(p.x - testPt.x, p.y - testPt.y) < 52)) {
+              pt = testPt;
+              break;
+            }
+          }
         }
         placedLabels.push(pt);
 

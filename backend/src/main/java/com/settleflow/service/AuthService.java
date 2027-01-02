@@ -80,8 +80,7 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public List<UserDto> listDemoUsers() {
-        return userRepository.findAll().stream()
-                .filter(u -> DEMO_EMAILS.contains(u.getEmail()))
+        return userRepository.findByEmailIn(DEMO_EMAILS).stream()
                 .map(AuthService::toDto)
                 .toList();
     }

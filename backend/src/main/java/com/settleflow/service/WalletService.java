@@ -108,10 +108,10 @@ public class WalletService {
 
     @Transactional(readOnly = true)
     public SystemInvariantDto getSystemInvariant() {
-        List<WalletAccount> all = walletRepository.findAll();
-        long sum = all.stream().mapToLong(WalletAccount::getBalancePaise).sum();
-        boolean anyNeg = all.stream().anyMatch(w -> w.getBalancePaise() < 0);
-        return new SystemInvariantDto(sum, all.size(), anyNeg);
+        long sum = walletRepository.sumAllBalances();
+        int count = Math.toIntExact(walletRepository.count());
+        boolean anyNeg = walletRepository.existsByBalancePaiseLessThan(0L);
+        return new SystemInvariantDto(sum, count, anyNeg);
     }
 
     /**

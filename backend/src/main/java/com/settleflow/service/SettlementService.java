@@ -6,7 +6,6 @@ import com.settleflow.exception.ApiException;
 import com.settleflow.observer.DomainEvent;
 import com.settleflow.observer.DomainEventPublisher;
 import com.settleflow.repository.SettlementRepository;
-import com.settleflow.repository.WalletTransactionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,19 +18,16 @@ public class SettlementService {
     private final GroupService groupService;
     private final WalletService walletService;
     private final SettlementRepository settlementRepository;
-    private final WalletTransactionRepository walletTxRepository;
     private final DomainEventPublisher eventPublisher;
 
     public SettlementService(
             GroupService groupService,
             WalletService walletService,
             SettlementRepository settlementRepository,
-            WalletTransactionRepository walletTxRepository,
             DomainEventPublisher eventPublisher) {
         this.groupService = groupService;
         this.walletService = walletService;
         this.settlementRepository = settlementRepository;
-        this.walletTxRepository = walletTxRepository;
         this.eventPublisher = eventPublisher;
     }
 

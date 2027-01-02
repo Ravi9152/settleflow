@@ -593,7 +593,7 @@ tr:last-child td {
   border-bottom: none;
 }
 
-.text-right { text-align: right; }
+.text-right { text-align: right; white-space: nowrap; }
 .text-credit { color: var(--credit); font-weight: 600; }
 .text-debit { color: var(--debit); font-weight: 600; }
 .text-muted { color: var(--text-muted); }
@@ -869,6 +869,11 @@ html, body, #root, .app-layout, .main-area {
     overflow-x: auto;
     gap: 4px;
     padding-bottom: 2px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .nav-list::-webkit-scrollbar {
+    display: none;
   }
   .nav-item {
     width: auto;
